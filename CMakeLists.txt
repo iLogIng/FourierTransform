@@ -8,6 +8,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+add_subdirectory(external/WavProcesser)
+add_subdirectory(external/PPMStreamer)
+
 add_library(fourier)
 
 target_include_directories(fourier
@@ -16,11 +19,10 @@ PUBLIC
 )
 
 add_subdirectory(src)
-
 add_subdirectory(examples)
 
-option(PNMSTREAM_BUILD_TESTS "Build unit tests" ON)
-if(PNMSTREAM_BUILD_TESTS)
+option(FOURIER_BUILD_TESTS "Build unit tests" ON)
+if(FOURIER_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()

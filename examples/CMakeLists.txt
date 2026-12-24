@@ -1,2 +1,6 @@
 add_executable(example main.cpp)
-target_link_libraries(example PRIVATE fourier)
+target_link_libraries(example PRIVATE
+    fourier
+    pnmstream
+    wavcore
+)
