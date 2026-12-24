@@ -5,8 +5,13 @@
 #include <vector>
 #include <numbers>
 #include <cstddef>
+#include <type_traits>
 
-#define FT_DEFAULT_REAL_TYPE double
+#ifndef FT_DEFAULT_REAL_TYPE
+    #define FT_DEFAULT_REAL_TYPE float
+#endif
+static_assert(std::is_floating_point_v<FT_DEFAULT_REAL_TYPE>,
+        "MACRO 'FT_DEFAULT_REAL_TYPE' must be a floating-point type");
 
 namespace fourier
 {
@@ -60,8 +65,8 @@ namespace detail
 {
 
 template<bool Inverse = false>
-inline double phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) {
-    double theta = (TWO_PI * time_idx * freq_bin) / num_samples;
+inline Real phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) {
+    Real theta = (TWO_PI * time_idx * freq_bin) / num_samples;
     if constexpr (Inverse) {
         return theta;
     }
@@ -72,8 +77,8 @@ inline double phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) 
 
 template<bool Inverse = false>
 inline Complex twiddle(size_t num_samples, size_t time_idx, size_t freq_bin) {
-    double theta = phase_angle<Inverse>(num_samples, time_idx, freq_bin);
-    return std::polar(1.0, theta);
+    Real theta = phase_angle<Inverse>(num_samples, time_idx, freq_bin);
+    return std::polar(static_cast<Real>(1.0), theta);
 }
 
 } // namespace detail
