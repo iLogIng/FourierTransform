@@ -1,0 +1,6 @@
+[submodule "external/WavProcesser"]
+	path = external/WavProcesser
+	url = git@github.com:iLogIng/WavProcesser.git
+[submodule "external/PPMStreamer"]
+	path = external/PPMStreamer
+	url = git@github.com:iLogIng/PPMStreamer.git
