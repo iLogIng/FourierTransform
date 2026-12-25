@@ -9,10 +9,13 @@ namespace fourier
 // IDFT
 // x[n] = 1/N \sum_{k=0}^{N-1} X[k] e^{j * (2\PI * k * n)/N}, n = 0, 1, 2, ..., N-1
 template<bool Inverse = false>
-ComplexVector NaiveDFT(std::span<const Complex> input)
+inline ComplexVector NaiveDFT(std::span<const Complex> input)
 {
-    const size_t num_samples = input.size();
+    if (input.empty()) {
+        return {};
+    }
 
+    const size_t num_samples = input.size();
     ComplexVector spectrum(num_samples, Complex());
 
     for (size_t k = 0; k < num_samples; ++k) {
@@ -30,7 +33,7 @@ ComplexVector NaiveDFT(std::span<const Complex> input)
 
 ComplexVector DFT(std::span<const Complex> input)
 {
-    return NaiveDFT(input);
+    return NaiveDFT<false>(input);
 }
 
 ComplexVector IDFT(std::span<const Complex> spectrum)

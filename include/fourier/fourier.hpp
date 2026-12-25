@@ -1,5 +1,6 @@
 #pragma once
 
+#include <climits>
 #include <complex>
 #include <span>
 #include <vector>
@@ -65,7 +66,9 @@ namespace detail
 {
 
 template<bool Inverse = false>
-inline Real phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) {
+inline Real phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) noexcept {
+    // \pm\frac{2\pi k n}{N} i
+    // \pm\theta i
     Real theta = (TWO_PI * time_idx * freq_bin) / num_samples;
     if constexpr (Inverse) {
         return theta;
@@ -76,17 +79,99 @@ inline Real phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) {
 }
 
 template<bool Inverse = false>
-inline Complex twiddle(size_t num_samples, size_t time_idx, size_t freq_bin) {
+inline Complex twiddle(size_t num_samples, size_t time_idx, size_t freq_bin) noexcept {
     Real theta = phase_angle<Inverse>(num_samples, time_idx, freq_bin);
+    // \sin\theta + i \cos\theta
     return std::polar(static_cast<Real>(1.0), theta);
+}
+
+// Nth unit root
+template<bool Inverse = false>
+inline Complex omega(size_t num_samples) noexcept {
+    // \omega = e^{\frac{2\pi i}{N}}
+    Real theta = TWO_PI / static_cast<Real>(num_samples);
+    if constexpr (!Inverse) {
+        theta = -theta;
+    }
+    return std::polar(static_cast<Real>(1.0), theta);
+}
+
+template<typename Integer>
+inline Integer reverse_bits(Integer x) noexcept {
+    static_assert(std::is_unsigned_v<Integer> && sizeof(Integer) <= 8,
+            "Integer must be an unsigned type and less than 64 bits");
+    constexpr size_t typebits = sizeof(Integer) * CHAR_BIT;
+    constexpr size_t half_typebits = typebits / 2;
+
+    constexpr Integer seq1  = static_cast<Integer>(0x55'55'55'55'55'55'55'55ull);
+    constexpr Integer seq2  = static_cast<Integer>(0x33'33'33'33'33'33'33'33ull);
+    constexpr Integer seq4  = static_cast<Integer>(0x0F'0F'0F'0F'0F'0F'0F'0Full);
+    constexpr Integer seq8  = static_cast<Integer>(0x00'FF'00'FF'00'FF'00'FFull);
+    constexpr Integer seq16 = static_cast<Integer>(0x00'00'FF'FF'00'00'FF'FFull);
+
+    // typebits <= 8
+    x = ((x & seq1) << 1) | ((x >> 1) & seq1);
+    x = ((x & seq2) << 2) | ((x >> 2) & seq2);
+    x = ((x & seq4) << 4) | ((x >> 4) & seq4);
+    if constexpr (typebits >= 16) {
+        x = ((x & seq8) << 8) | ((x >> 8) & seq8);
+    }
+    if constexpr (typebits >= 32) {
+        x = ((x & seq16) << 16) | ((x >> 16) & seq16);
+    }
+    if constexpr (typebits >= 64) {
+        x = (x << 32) | (x >> 32);
+    }
+    return x;
+}
+
+template<bool Iterative = false>
+inline size_t bit_reverse(size_t num, size_t lg_n) noexcept {
+    if (lg_n == 0) {
+        return 0;
+    }
+    if constexpr (Iterative) {
+        size_t res = 0;
+        for (size_t i = 0; i < lg_n; ++i) {
+            if (num & (size_t{1} << i)) {
+                res |= size_t{1} << (lg_n - 1 - i);
+            }
+        }
+        return res;
+    }
+    else {
+        constexpr size_t bit_width = sizeof(lg_n) * CHAR_BIT;
+        return reverse_bits(num) >> (bit_width - lg_n);
+    }
+}
+
+// vector reorder
+inline void bit_reverse_permute(ComplexVector& input) noexcept {
+    const size_t n = input.size();
+    for (size_t i = 1, j = 0; i < n; ++i) {
+        size_t bit = n >> 1;
+        for (; j & bit; bit >>= 1) {
+            j ^= bit;
+        }
+        j ^= bit;
+        if (i < j) {
+            std::swap(input[i], input[j]);
+        }
+    }
 }
 
 } // namespace detail
 
+// 朴素DFT
 ComplexVector DFT(std::span<const Complex> input);
 ComplexVector IDFT(std::span<const Complex> spectrum);
 
+// 默认不进行补零对齐2次幂操作
 ComplexVector FFT(std::span<const Complex> input);
 ComplexVector IFFT(std::span<const Complex> spectrum);
+
+// 实数FFT
+ComplexVector RFFT(std::span<const Complex> input);
+ComplexVector IRFFT(std::span<const Complex> spectrum, std::size_t n);
 
 } // namespace fourier
