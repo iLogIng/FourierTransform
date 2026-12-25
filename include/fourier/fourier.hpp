@@ -171,8 +171,8 @@ ComplexVector FFT(std::span<const Complex> input);
 ComplexVector IFFT(std::span<const Complex> spectrum);
 
 // 实数FFT
-RealVector RFFT(std::span<const Real> input);
-RealVector IRFFT(std::span<const Real> spectrum, std::size_t n);
+ComplexVector RFFT(std::span<const Real> input);
+RealVector IRFFT(std::span<const Complex> spectrum, std::size_t n);
 
 // STFT
 ComplexVector STFT(std::span<const Complex> input);
