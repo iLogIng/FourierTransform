@@ -1,5 +1,6 @@
 #include "fourier/fourier.hpp"
 #include <bit>
+#include <stdexcept>
 
 namespace fourier
 {
@@ -89,8 +90,9 @@ inline ComplexVector Radix2FFT(std::span<const Complex> input)
     if (input.empty()) {
         return {};
     }
+    // 默认不进行补零对齐操作
     if (!std::has_single_bit(input.size())) {
-        return {};
+        throw std::invalid_argument("FFT: input length must be a power of two");
     }
 
     ComplexVector spectrum(input.begin(), input.end());

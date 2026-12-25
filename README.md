@@ -8,11 +8,13 @@
 > - 图形处理器： Intel® Iris® Xe Graphics
 > - 系统版本： ThinkPad T14 Gen 3
 
+## TODO
+
 产出目标：为PPMStreamer项目的音频FT提供功能支持
-- radix-2 FFT
-- Real FFT
-- window & STFT
-- radix-4 & Stockham & SIMD
-- Mixed-Radix & Split-Radix
+[x] radix-2 FFT
+[ ] Real FFT
+[ ] window & STFT
+[ ] radix-4 & Stockham & SIMD
+[ ] Mixed-Radix & Split-Radix
 
 ## END

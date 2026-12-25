@@ -187,9 +187,9 @@ int main()
                 N, static_cast<Real>(-1.0), static_cast<Real>(1.0),
                 static_cast<std::uint32_t>(N));
 
-            const ComplexVector reference = DFT(x);
+            const ComplexVector reference = tests::reference_dft(x);
             const ComplexVector spectrum = FFT(x);
-            check_vectors(spectrum, reference, "FFT matches DFT");
+            check_vectors(spectrum, reference, "FFT matches reference DFT");
         }
     }
 
