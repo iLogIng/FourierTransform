@@ -1,5 +1,6 @@
 add_executable(test_fourier
     test_DFT.cpp
+    test_FFT.cpp
 )
 
 target_link_libraries(test_fourier PRIVATE fourier)

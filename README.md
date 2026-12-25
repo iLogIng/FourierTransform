@@ -13,5 +13,6 @@
 - Real FFT
 - window & STFT
 - radix-4 & Stockham & SIMD
+- Mixed-Radix & Split-Radix
 
 ## END
