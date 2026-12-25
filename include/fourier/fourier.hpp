@@ -51,7 +51,7 @@ inline constexpr Real
     TWO_E = Real{2} * E;
 
 inline constexpr Real
-    HALF_E = PI / Real{2};
+    HALF_E = E / Real{2};
 
 inline constexpr Real
     INV_E = Real{1} / E;
@@ -81,7 +81,7 @@ inline Real phase_angle(size_t num_samples, size_t time_idx, size_t freq_bin) no
 template<bool Inverse = false>
 inline Complex twiddle(size_t num_samples, size_t time_idx, size_t freq_bin) noexcept {
     Real theta = phase_angle<Inverse>(num_samples, time_idx, freq_bin);
-    // \sin\theta + i \cos\theta
+    // \cos\theta + i \sin\theta
     return std::polar(static_cast<Real>(1.0), theta);
 }
 
@@ -140,7 +140,7 @@ inline size_t bit_reverse(size_t num, size_t lg_n) noexcept {
         return res;
     }
     else {
-        constexpr size_t bit_width = sizeof(lg_n) * CHAR_BIT;
+        constexpr size_t bit_width = sizeof(num) * CHAR_BIT;
         return reverse_bits(num) >> (bit_width - lg_n);
     }
 }
@@ -207,7 +207,61 @@ inline RealVector unpack_real(std::span<const Complex> input) {
     return output;
 }
 
+// packed_spectrum = FFT(pack_real(x))
+// 输出 N/2+1 个实信号频点
+inline ComplexVector unpack_spectrum(std::span<const Complex> packed_spectrum, size_t num_samples)
+{
+    const size_t half = num_samples / 2;
+    ComplexVector spectrum(half + 1);
+
+    const Complex z0 = packed_spectrum[0];
+    spectrum[0] = Complex(z0.real() + z0.imag(), 0.0);
+    spectrum[half] = Complex(z0.real() - z0.imag(), 0.0);
+
+    for (size_t k = 1; k < half; ++k) {
+        const Complex zk = packed_spectrum[k];
+        const Complex zmk_conj = std::conj(packed_spectrum[half - k]);
+
+        const Complex even = (zk + zmk_conj) * Real{0.5};
+        const Complex odd = (zk - zmk_conj) * Complex(0.0, -0.5);
+
+        const Complex w = detail::twiddle<false>(num_samples, k, 1);
+        spectrum[k] = even + w * odd;
+    }
+
+    return spectrum;
+}
+
+// N/2+1 个实信号频点 -> N/2 点打包频谱
+inline ComplexVector pack_spectrum(std::span<const Complex> spectrum, size_t num_samples)
+{
+    const size_t half = num_samples / 2;
+    ComplexVector packed(half);
+
+    const Complex dc(spectrum[0].real(), 0.0);
+    const Complex nyquist(spectrum[half].real(), 0.0);
+
+    for (size_t k = 0; k < half; ++k) {
+        const Complex xk = (k == 0) ? dc : spectrum[k];
+        const Complex xmk = (k == 0) ? nyquist : std::conj(spectrum[half - k]);
+
+        const Complex even = (xk + xmk) * Real{0.5};
+        Complex odd = (xk - xmk) * Real{0.5};
+
+        if (k != 0) {
+            // O[k] = (X[k] - conj(X[N/2-k])) / (2 * W_N^k)
+            odd *= detail::twiddle<true>(num_samples, k, 1);
+        }
+
+        packed[k] = even + Complex(0.0, 1.0) * odd;
+    }
+
+    return packed;
+}
+
 } // namespace detail
+using detail::to_complex;
+using detail::to_real;
 
 // 朴素DFT
 ComplexVector DFT(std::span<const Complex> input);

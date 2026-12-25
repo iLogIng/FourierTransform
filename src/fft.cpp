@@ -9,14 +9,14 @@ template<bool Inverse = false>
 inline void Radix2Recursion(ComplexVector& input)
 {
     const size_t num_samples = input.size();
-    if (num_samples == 1) {
+    if (num_samples <= 1) {
         return;
     }
-    const size_t half_num_sapmles = num_samples / 2;
+    const size_t half_num_samples = num_samples / 2;
 
-    ComplexVector a0(half_num_sapmles), a1(half_num_sapmles);
+    ComplexVector a0(half_num_samples), a1(half_num_samples);
     // 奇偶序列划分
-    for (size_t i = 0; i < half_num_sapmles; ++i) {
+    for (size_t i = 0; i < half_num_samples; ++i) {
         size_t twice = 2*i;
         a0[i] = input[twice];
         a1[i] = input[twice+1];
