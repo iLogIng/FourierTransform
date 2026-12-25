@@ -259,14 +259,40 @@ inline ComplexVector pack_spectrum(std::span<const Complex> spectrum, size_t num
     return packed;
 }
 
+enum class WindowType
+{
+    Rectangle,
+    Hann,
+    Hamming
+};
+
+template<WindowType W>
+inline RealVector make_window(size_t window_size)
+{
+    if (window_size == 0) {
+        return {};
+    }
+    RealVector window(window_size, Real{1});
+    if constexpr (W == WindowType::Rectangle) {
+        return window;
+    }
+
+    const Real step = TWO_PI / static_cast<Real>(window_size);
+    for (size_t n = 0; n < window_size; ++n) {
+        const Real cos_val = std::cos(step * static_cast<Real>(n));
+        if constexpr (W == WindowType::Hann) {
+            window[n] = Real{0.5} * (Real{1.0} - cos_val);
+        }
+        else if constexpr (W == WindowType::Hamming) {
+            window[n] = Real{0.54} - Real{0.46} * cos_val;
+        }
+    }
+    return window;
+}
+
 } // namespace detail
 using detail::to_complex;
 using detail::to_real;
-
-namespace window
-{
-    
-} // namespace window
 
 // 朴素DFT
 ComplexVector DFT(std::span<const Complex> input);
