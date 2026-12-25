@@ -263,6 +263,11 @@ inline ComplexVector pack_spectrum(std::span<const Complex> spectrum, size_t num
 using detail::to_complex;
 using detail::to_real;
 
+namespace window
+{
+    
+} // namespace window
+
 // 朴素DFT
 ComplexVector DFT(std::span<const Complex> input);
 ComplexVector IDFT(std::span<const Complex> spectrum);
