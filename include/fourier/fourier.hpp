@@ -160,6 +160,53 @@ inline void bit_reverse_permute(ComplexVector& input) noexcept {
     }
 }
 
+// 直接映射为实部
+inline ComplexVector to_complex(std::span<const Real> input) {
+    const size_t num_samples = input.size();
+    ComplexVector output;
+    output.reserve(num_samples);
+    for (const Real& x: input) {
+        output.emplace_back(x);
+    }
+    return output;
+}
+
+// 直接提取实部
+inline RealVector to_real(std::span<const Complex> input) {
+    const size_t num_samples = input.size();
+    RealVector output;
+    output.reserve(num_samples);
+    for (const Complex& x: input) {
+        output.emplace_back(x.real());
+    }
+    return output;
+}
+
+// 偶实奇虚
+inline ComplexVector pack_real(std::span<const Real> input) {
+    const size_t num_samples = input.size();
+    ComplexVector output;
+    output.reserve((num_samples + 1) / 2);
+    for (size_t i = 0; i < num_samples; i += 2) {
+        const Real real = input[i];
+        const Real imag = (i + 1 < num_samples) ? input[i + 1] : static_cast<Real>(0.0);
+        output.emplace_back(real, imag);
+    }
+    return output;
+}
+
+// 将实部与虚部提取为 RealVector
+inline RealVector unpack_real(std::span<const Complex> input) {
+    const size_t num_samples = input.size();
+    RealVector output;
+    output.reserve(num_samples*2);
+    for (const Complex& x: input) {
+        output.emplace_back(x.real());
+        output.emplace_back(x.imag());
+    }
+    return output;
+}
+
 } // namespace detail
 
 // 朴素DFT

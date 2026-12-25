@@ -1,5 +1,8 @@
 #include "fourier/fourier.hpp"
 
+#include <bit>
+#include <stdexcept>
+
 namespace fourier
 {
 

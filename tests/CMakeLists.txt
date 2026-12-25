@@ -9,3 +9,4 @@ endfunction()
 
 fourier_add_unit_test(test_dft test_DFT.cpp)
 fourier_add_unit_test(test_fft test_FFT.cpp)
+fourier_add_unit_test(test_rfft test_RFFT.cpp)
