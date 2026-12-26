@@ -67,6 +67,7 @@ inline void Radix2Iterative(ComplexVector& input)
             for (size_t j = 0; j < len/2; ++j) {
                 const size_t k = i + j;
                 Complex wn = twiddles_table[table_pos];
+                // w_n
                 table_pos += stride;
                 
                 if constexpr (Inverse) {

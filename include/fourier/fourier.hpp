@@ -332,6 +332,6 @@ STFTSpectrum STFT(std::span<const Real> input,
 // ISTFT
 RealVector ISTFT(const STFTSpectrum& spectrum,
                  std::span<const Real> window,
-                 std::size_t output_size);
+                 std::size_t output_size = 0);
 
 } // namespace fourier
