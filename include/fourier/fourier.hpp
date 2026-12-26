@@ -1,12 +1,10 @@
 #pragma once
 
-#include <climits>
 #include <complex>
-#include <limits>
 #include <span>
-#include <utility>
 #include <vector>
 #include <numbers>
+#include <limits>
 #include <cstddef>
 #include <type_traits>
 
@@ -73,6 +71,9 @@ inline constexpr T
 inline constexpr Real
     INF = kINF<Real>;
 
+inline constexpr size_t
+    BYTE_WIDTH = std::numeric_limits<unsigned char>::digits;
+
 } // namespace constant
 using namespace constant;
 
@@ -135,7 +136,7 @@ template<typename Integer>
 inline Integer reverse_bits(Integer x) noexcept {
     static_assert(std::is_unsigned_v<Integer> && sizeof(Integer) <= 8,
             "Integer must be an unsigned type and less than 64 bits");
-    constexpr size_t typebits = sizeof(Integer) * CHAR_BIT;
+    constexpr size_t typebits = sizeof(Integer) * BYTE_WIDTH;
     constexpr size_t half_typebits = typebits / 2;
 
     constexpr Integer seq1  = static_cast<Integer>(0x55'55'55'55'55'55'55'55ull);
@@ -175,7 +176,7 @@ inline size_t bit_reverse(size_t num, size_t lg_n) noexcept {
         return res;
     }
     else {
-        constexpr size_t bit_width = sizeof(num) * CHAR_BIT;
+        constexpr size_t bit_width = sizeof(num) * BYTE_WIDTH;
         return reverse_bits(num) >> (bit_width - lg_n);
     }
 }
@@ -324,15 +325,15 @@ RealVector IRFFT(std::span<const Complex> spectrum, std::size_t n);
 class STFTSpectrum
 {
 public:
-    STFTSpectrum() = default;
+    STFTSpectrum();
 
     STFTSpectrum(const STFTSpectrum&) = delete;
     STFTSpectrum& operator =(const STFTSpectrum&) = delete;
 
-    STFTSpectrum(STFTSpectrum&& other);
-    STFTSpectrum& operator =(STFTSpectrum&& other);
+    STFTSpectrum(STFTSpectrum&& other) noexcept;
+    STFTSpectrum& operator =(STFTSpectrum&& other) noexcept;
 
-    std::size_t size() noexcept;
+    std::size_t size() const noexcept;
 
     Complex& operator [](size_t index) noexcept;
     const Complex& operator [](size_t index) const noexcept;

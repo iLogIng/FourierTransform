@@ -3,16 +3,17 @@
 namespace fourier
 {
 
-// STFT 频谱图
-STFTSpectrum::STFTSpectrum(STFTSpectrum&& other) {
+STFTSpectrum::STFTSpectrum() = default;
+
+STFTSpectrum::STFTSpectrum(STFTSpectrum&& other) noexcept {
     swap(other);
 }
-STFTSpectrum& STFTSpectrum::operator =(STFTSpectrum&& other) {
+STFTSpectrum& STFTSpectrum::operator =(STFTSpectrum&& other) noexcept {
     swap(other);
     return *this;
 }
 
-std::size_t STFTSpectrum::size() noexcept { return data.size(); }
+std::size_t STFTSpectrum::size() const noexcept { return data.size(); }
 
 Complex& STFTSpectrum::operator [](size_t index) noexcept {
     return data[index];
@@ -163,7 +164,7 @@ RealVector ISTFT(const STFTSpectrum& spectrum,
         throw std::invalid_argument("ISTFT: bin_bount must be equal to fft_size");
     }
     if (raw_data.size() != frame_count * bin_count) {
-        throw std::invalid_argument("ISTFT: spectrum's data size must be equal to frame_count * bin_count");
+        throw std::invalid_argument("ISTFT: bin_count must be equal to fft_size / 2 + 1");
     }
 
     for (size_t m = 0; m < frame_count; ++m) {
