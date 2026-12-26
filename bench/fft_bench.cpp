@@ -110,7 +110,7 @@ void benchmark(const ComplexVector& input, FFTBackend backend)
 int main()
 {
     constexpr std::array<std::size_t, 6> sizes{
-        32, 256, 2048, 4096, 131072, 0x1'00'00'00ull
+        32, 256, 2048, 4096, 131072, 0x20'00'00ull
     };
 
     constexpr std::array<FFTBackend, 4> backends{

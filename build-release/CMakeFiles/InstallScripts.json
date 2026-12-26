@@ -1,0 +1,14 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/external/WavProcesser/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/external/PPMStreamer/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/external/PPMStreamer/src/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/src/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/examples/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/tests/cmake_install.cmake",
+		"/home/fedora/WorkSpace/Projects/FourierTransform/build-release/bench/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

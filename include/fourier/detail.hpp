@@ -248,4 +248,3 @@ using detail::to_complex;
 using detail::to_real;
 
 } // namespace fourier
-

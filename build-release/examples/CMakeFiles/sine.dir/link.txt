@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/sine.dir/link.d CMakeFiles/sine.dir/sine.cpp.o -o sine  ../libfourier.a ../external/PPMStreamer/libpnmstream.a
