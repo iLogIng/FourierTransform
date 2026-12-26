@@ -1,4 +1,5 @@
 #include "fourier/fft.hpp"
+#include "fourier/fft-avx2.hpp"
 
 #include <array>
 #include <chrono>
@@ -15,6 +16,7 @@ namespace
 using fourier::Complex;
 using fourier::ComplexVector;
 using fourier::FFTBackend;
+using xfourier::ComplexSoA;
 
 struct Measurement
 {
@@ -52,13 +54,9 @@ std::string_view backend_name(FFTBackend backend)
     return "Unknown";
 }
 
-Measurement measure(const ComplexVector& input, FFTBackend backend)
+template<typename Fn>
+Measurement measure_fn(Fn&& run_once)
 {
-    auto run_once = [&]() {
-        const ComplexVector output = fourier::FFT(input, backend);
-        return std::abs(output[0]);
-    };
-
     // Warm-up, excluded from the measurement.
     run_once();
 
@@ -83,12 +81,30 @@ Measurement measure(const ComplexVector& input, FFTBackend backend)
     };
 }
 
+Measurement measure(const ComplexVector& input, FFTBackend backend)
+{
+    return measure_fn([&] {
+        const ComplexVector output = fourier::FFT(input, backend);
+        return static_cast<double>(std::abs(output[0]));
+    });
+}
+
+Measurement measure_avx2(const ComplexSoA& input)
+{
+    return measure_fn([&] {
+        const ComplexSoA output = xfourier::FFT(input);
+        return std::hypot(
+            static_cast<double>(output.real[0]),
+            static_cast<double>(output.imag[0]));
+    });
+}
+
 void print_result(std::size_t size,
-                  FFTBackend backend,
+                  std::string_view name,
                   const Measurement& measurement)
 {
     std::cout << std::left << std::setw(10) << size
-              << std::setw(18) << backend_name(backend)
+              << std::setw(18) << name
               << std::right << std::fixed << std::setprecision(3)
               << std::setw(12) << (measurement.nanoseconds / 1000.0)
               << " us  "
@@ -99,10 +115,33 @@ void print_result(std::size_t size,
               << measurement.iterations << '\n';
 }
 
+void print_result(std::size_t size,
+                  FFTBackend backend,
+                  const Measurement& measurement)
+{
+    print_result(size, backend_name(backend), measurement);
+}
+
 void benchmark(const ComplexVector& input, FFTBackend backend)
 {
     const Measurement measurement = measure(input, backend);
     print_result(input.size(), backend, measurement);
+}
+
+void benchmark_avx2(const ComplexSoA& input)
+{
+    const Measurement measurement = measure_avx2(input);
+    print_result(input.size(), "AVX2Stockham", measurement);
+}
+
+bool avx2_available()
+{
+#if defined(__x86_64__) || defined(__i386__)
+    return __builtin_cpu_supports("avx2") &&
+           __builtin_cpu_supports("fma");
+#else
+    return false;
+#endif
 }
 
 } // namespace
@@ -122,13 +161,21 @@ int main()
 
     std::cout << "FFT benchmark\n"
               << "size      backend                  us/FFT    checksum/iter\n"
+              << "note: AVX2Stockham excludes AoS<->SoA conversion\n"
               << std::endl;
+
+    const bool use_avx2 = avx2_available();
 
     for (const std::size_t size : sizes) {
         const ComplexVector input = make_input(size);
 
         for (const FFTBackend backend : backends) {
             benchmark(input, backend);
+        }
+
+        if (use_avx2) {
+            const ComplexSoA input_soa = xfourier::to_SoA(input);
+            benchmark_avx2(input_soa);
         }
         std::cout << std::endl;
     }
