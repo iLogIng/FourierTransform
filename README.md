@@ -13,7 +13,7 @@
 产出目标：为PPMStreamer项目的音频FT提供功能支持
 - [x] radix-2 FFT
 - [x] Real FFT
-- [ ] window & STFT
+- [x] window & STFT
 - [ ] radix-4 & Stockham & SIMD
 - [ ] Mixed-Radix & Split-Radix
 

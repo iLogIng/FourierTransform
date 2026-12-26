@@ -1,7 +1,7 @@
-#include "fourier/fourier.hpp"
+#include "fourier/fft.hpp"
+#include "fourier/detail.hpp"
+
 #include <bit>
-#include <complex>
-#include <stdexcept>
 
 namespace fourier
 {
@@ -95,7 +95,7 @@ inline void Radix2Iterative(ComplexVector& input)
 
 // 默认不进行补零对齐操作
 template<bool Inverse = false, bool Iterative = FT_RADIX2_IS_ITERATIVE>
-inline ComplexVector Radix2FFT(std::span<const Complex> input)
+inline ComplexVector Radix2FFT(ComplexSpan input)
 {
     if (input.empty()) {
         return {};
@@ -118,13 +118,13 @@ inline ComplexVector Radix2FFT(std::span<const Complex> input)
 }
 
 // 默认使用迭代版本
-ComplexVector FFT(std::span<const Complex> input)
+ComplexVector FFT(ComplexSpan input)
 {
     return Radix2FFT<false>(input);
 }
 
 // 默认使用迭代版本
-ComplexVector IFFT(std::span<const Complex> spectrum)
+ComplexVector IFFT(ComplexSpan spectrum)
 {
     return Radix2FFT<true>(spectrum);
 }

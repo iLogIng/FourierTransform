@@ -1,9 +1,15 @@
-#include "fourier/fourier.hpp"
+#pragma once
 
-namespace fourier::window
+#include "typedef.hpp"
+#include "constant.hpp"
+
+namespace fourier
 {
 
-RealVector Rectangle(size_t window_size)
+namespace window
+{
+
+inline RealVector Rectangle(size_t window_size)
 {
 
     if (window_size == 0) {
@@ -14,7 +20,7 @@ RealVector Rectangle(size_t window_size)
     return window;
 }
 
-RealVector Hann(size_t window_size)
+inline RealVector Hann(size_t window_size)
 {
     if (window_size == 0) {
         return {};
@@ -32,7 +38,7 @@ RealVector Hann(size_t window_size)
     return window;
 }
 
-RealVector Hamming(size_t window_size)
+inline RealVector Hamming(size_t window_size)
 {
     if (window_size == 0) {
         return {};
@@ -50,4 +56,6 @@ RealVector Hamming(size_t window_size)
     return window;
 }
 
-} // namespace fourier::window
+} // namespace window
+
+} // namespace fourier

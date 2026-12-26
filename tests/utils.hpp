@@ -8,7 +8,7 @@
 #include <random>
 #include <span>
 
-#include "fourier/fourier.hpp"
+#include "fourier/typedef.hpp"
 
 namespace fourier::tests
 {

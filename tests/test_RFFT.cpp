@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "fourier/fourier.hpp"
+#include "fourier/rfft.hpp"
 #include "utils.hpp"
 
 using namespace fourier;

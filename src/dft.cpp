@@ -1,4 +1,5 @@
-#include "fourier/fourier.hpp"
+#include "fourier/dft.hpp"
+#include "fourier/detail.hpp"
 
 namespace fourier
 {
@@ -9,7 +10,7 @@ namespace fourier
 // IDFT
 // x[n] = 1/N \sum_{k=0}^{N-1} X[k] e^{j * (2\PI * k * n)/N}, n = 0, 1, 2, ..., N-1
 template<bool Inverse = false>
-inline ComplexVector NaiveDFT(std::span<const Complex> input)
+inline ComplexVector NaiveDFT(ComplexSpan input)
 {
     if (input.empty()) {
         return {};
@@ -31,12 +32,12 @@ inline ComplexVector NaiveDFT(std::span<const Complex> input)
     return spectrum;
 }
 
-ComplexVector DFT(std::span<const Complex> input)
+ComplexVector DFT(ComplexSpan input)
 {
     return NaiveDFT<false>(input);
 }
 
-ComplexVector IDFT(std::span<const Complex> spectrum)
+ComplexVector IDFT(ComplexSpan spectrum)
 {
     return NaiveDFT<true>(spectrum);
 }

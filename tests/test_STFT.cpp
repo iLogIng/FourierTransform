@@ -5,7 +5,9 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "fourier/fourier.hpp"
+#include "fourier/constant.hpp"
+#include "fourier/stft_spectrum.hpp"
+#include "fourier/stft.hpp"
 #include "utils.hpp"
 
 using namespace fourier;

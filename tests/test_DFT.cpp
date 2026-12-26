@@ -1,7 +1,8 @@
 #include <cmath>
 #include <iostream>
 
-#include "fourier/fourier.hpp"
+#include "fourier/constant.hpp"
+#include "fourier/dft.hpp"
 #include "utils.hpp"
 
 using namespace fourier;

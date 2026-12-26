@@ -1,4 +1,6 @@
-#include "fourier/fourier.hpp"
+#include "fourier/rfft.hpp"
+#include "fourier/fft.hpp"
+#include "fourier/detail.hpp"
 
 #include <bit>
 #include <stdexcept>
@@ -6,7 +8,7 @@
 namespace fourier
 {
 
-inline ComplexVector BasedFFT(std::span<const Real> input)
+inline ComplexVector BasedFFT(RealSpan input)
 {
     if (input.empty()) {
         return {};
@@ -23,7 +25,7 @@ inline ComplexVector BasedFFT(std::span<const Real> input)
     return detail::unpack_spectrum(spectrum, input.size());
 }
 
-inline RealVector BasedIFFT(std::span<const Complex> spectrum, size_t n)
+inline RealVector BasedIFFT(ComplexSpan spectrum, size_t n)
 {
     if (n == 0) {
         if (spectrum.empty()) {
@@ -46,12 +48,12 @@ inline RealVector BasedIFFT(std::span<const Complex> spectrum, size_t n)
     return detail::unpack_real(time);
 }
 
-ComplexVector RFFT(std::span<const Real> input)
+ComplexVector RFFT(RealSpan input)
 {
     return BasedFFT(input);
 }
 
-RealVector IRFFT(std::span<const Complex> spectrum, std::size_t n)
+RealVector IRFFT(ComplexSpan spectrum, std::size_t n)
 {
     return BasedIFFT(spectrum, n);
 }
