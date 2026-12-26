@@ -223,6 +223,26 @@ inline ComplexVector pack_spectrum(ComplexSpan spectrum, size_t num_samples)
     return packed;
 }
 
+template <bool Inverse = false>
+inline void operator_radix4(Complex& x0, Complex& x1, Complex& x2, Complex& x3) noexcept {
+    const Complex t0 = x0 + x2;
+    const Complex t1 = x0 - x2;
+    const Complex t2 = x1 + x3;
+    const Complex t3 = x1 - x3;
+
+    Complex t3_rot;
+    if constexpr (!Inverse) {
+        t3_rot = Complex(t3.imag(), -t3.real());
+    } else {
+        t3_rot = Complex(-t3.imag(), t3.real());
+    }
+
+    x0 = t0 + t2;
+    x2 = t0 - t2;
+    x1 = t1 + t3_rot;
+    x3 = t1 - t3_rot;
+}
+
 } // namespace detail
 using detail::to_complex;
 using detail::to_real;
