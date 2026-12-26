@@ -2,7 +2,9 @@
 
 #include <climits>
 #include <complex>
+#include <limits>
 #include <span>
+#include <utility>
 #include <vector>
 #include <numbers>
 #include <cstddef>
@@ -32,8 +34,12 @@ using namespace type;
 namespace constant
 {
 
+template<typename T>
+inline constexpr T
+    kPI = std::numbers::pi_v<T>;
+
 inline constexpr Real
-    PI = std::numbers::pi_v<Real>;
+    PI = kPI<Real>;
 
 inline constexpr Real
     TWO_PI = Real{2} * PI;
@@ -44,8 +50,12 @@ inline constexpr Real
 inline constexpr Real
     INV_PI = Real{1} / PI;
 
+template<typename T>
+inline constexpr T
+    kE = std::numbers::e_v<T>;
+
 inline constexpr Real
-    E = std::numbers::e_v<Real>;
+    E = kE<Real>;
 
 inline constexpr Real
     TWO_E = Real{2} * E;
@@ -56,8 +66,12 @@ inline constexpr Real
 inline constexpr Real
     INV_E = Real{1} / E;
 
+template<typename T>
+inline constexpr T
+    kINF = std::numeric_limits<T>::infinity();
+
 inline constexpr Real
-    INF = std::numeric_limits<Real>::infinity();
+    INF = kINF<Real>;
 
 } // namespace constant
 using namespace constant;
@@ -83,6 +97,27 @@ inline Complex twiddle(size_t num_samples, size_t time_idx, size_t freq_bin) noe
     Real theta = phase_angle<Inverse>(num_samples, time_idx, freq_bin);
     // \cos\theta + i \sin\theta
     return std::polar(static_cast<Real>(1.0), theta);
+}
+
+template<bool Inverse = false>
+inline ComplexVector twiddles(size_t num_samples)
+{
+    const size_t half_samples = num_samples / 2;
+    constexpr double two_pi = 2.0 * kPI<double>;
+    ComplexVector table(half_samples);
+
+    for (size_t k = 0; k < half_samples; ++k) {
+        double theta = two_pi * k / num_samples;
+        if constexpr (!Inverse) {
+            theta = -theta;
+        }
+        table[k] = Complex(
+            static_cast<Real>(std::cos(theta)),
+            static_cast<Real>(std::sin(theta))
+        );
+    }
+
+    return table;
 }
 
 // Nth unit root
@@ -259,40 +294,19 @@ inline ComplexVector pack_spectrum(std::span<const Complex> spectrum, size_t num
     return packed;
 }
 
-enum class WindowType
-{
-    Rectangle,
-    Hann,
-    Hamming
-};
-
-template<WindowType W>
-inline RealVector make_window(size_t window_size)
-{
-    if (window_size == 0) {
-        return {};
-    }
-    RealVector window(window_size, Real{1});
-    if constexpr (W == WindowType::Rectangle) {
-        return window;
-    }
-
-    const Real step = TWO_PI / static_cast<Real>(window_size);
-    for (size_t n = 0; n < window_size; ++n) {
-        const Real cos_val = std::cos(step * static_cast<Real>(n));
-        if constexpr (W == WindowType::Hann) {
-            window[n] = Real{0.5} * (Real{1.0} - cos_val);
-        }
-        else if constexpr (W == WindowType::Hamming) {
-            window[n] = Real{0.54} - Real{0.46} * cos_val;
-        }
-    }
-    return window;
-}
-
 } // namespace detail
 using detail::to_complex;
 using detail::to_real;
+
+namespace window
+{
+RealVector Rectangle(size_t window_size);
+
+RealVector Hann(size_t window_size);
+
+RealVector Hamming(size_t window_size);
+} // namespace window
+
 
 // 朴素DFT
 ComplexVector DFT(std::span<const Complex> input);
@@ -306,7 +320,18 @@ ComplexVector IFFT(std::span<const Complex> spectrum);
 ComplexVector RFFT(std::span<const Real> input);
 RealVector IRFFT(std::span<const Complex> spectrum, std::size_t n);
 
+// STFT 频谱图
+class STFTSpectrum;
+
 // STFT
-ComplexVector STFT(std::span<const Complex> input);
+STFTSpectrum STFT(std::span<const Real> input,
+                std::span<const Real> window,
+                std::size_t hop_size,
+                std::size_t fft_size = 0);
+
+// ISTFT
+RealVector ISTFT(const STFTSpectrum& spectrum,
+                 std::span<const Real> window,
+                 std::size_t output_size);
 
 } // namespace fourier

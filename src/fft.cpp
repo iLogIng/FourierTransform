@@ -1,5 +1,6 @@
 #include "fourier/fourier.hpp"
 #include <bit>
+#include <complex>
 #include <stdexcept>
 
 namespace fourier
@@ -53,21 +54,29 @@ inline void Radix2Iterative(ComplexVector& input)
         }
     }
 
+    auto twiddles_table = detail::twiddles(num_samples);
+
     // 由于是将迭代展平，所以从 2 开始，按幂次递增到原长
     // 2 4 8 16 32 ... 2^k
     for (size_t len = 2; len <= num_samples; len <<= 1) {
-        const Complex wstep = detail::omega<Inverse>(len);
         const size_t half_len = len/2;
+        const size_t stride = num_samples / len;
+
         for (size_t i = 0; i < num_samples; i += len) {
-            Complex wn(1);
+            size_t table_pos = 0;
             for (size_t j = 0; j < len/2; ++j) {
                 const size_t k = i + j;
-                const size_t odd_idx = k + half_len;
+                Complex wn = twiddles_table[table_pos];
+                table_pos += stride;
+                
+                if constexpr (Inverse) {
+                    wn = std::conj(wn);
+                }
+
                 const Complex a_0 = input[k];
-                const Complex a_1 = input[odd_idx] * wn;
+                const Complex a_1 = input[k + half_len] * wn;
                 input[k] = a_0 + a_1;
-                input[odd_idx] = a_0 - a_1;
-                wn *= wstep;
+                input[k + half_len] = a_0 - a_1;
             }
         }
     }
