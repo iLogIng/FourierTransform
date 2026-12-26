@@ -32,3 +32,16 @@ using ComplexSpan   = std::span<const Complex>;     // view of Complex
 using namespace type;
 
 } // namespace fourier
+
+namespace xfourier
+{
+
+using Real = float;
+
+struct Complex
+{
+    std::vector<Real> real;
+    std::vector<Real> imag;
+}; // struct Complex
+
+} // namespace xfourier

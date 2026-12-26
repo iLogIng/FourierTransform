@@ -4,5 +4,4 @@ target_sources(fourier PRIVATE
     rfft.cpp
     stft_spectrum.cpp
     stft.cpp
-    # simd.cpp
 )
