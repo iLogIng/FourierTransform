@@ -26,3 +26,9 @@ if(FOURIER_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()
+
+option(FOURIER_BUILD_BENCHMARKS "Build benchmarks" ON)
+
+if(FOURIER_BUILD_BENCHMARKS)
+    add_subdirectory(bench)
+endif()

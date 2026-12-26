@@ -15,7 +15,8 @@
 - [x] Real FFT
 - [x] window & STFT
 - [x] refract the projects
-- [ ] radix-4 & Stockham & SIMD
-- [ ] Mixed-Radix & Split-Radix
+- [x] radix-4 & Stockham
+- [ ] SIMD
+- [ ] Normal Mixed-Radix
 
 ## END
