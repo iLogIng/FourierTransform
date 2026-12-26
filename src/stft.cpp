@@ -4,96 +4,79 @@ namespace fourier
 {
 
 // STFT 频谱图
-class STFTSpectrum
-{
-public:
-    STFTSpectrum() = default;
+STFTSpectrum::STFTSpectrum(STFTSpectrum&& other) {
+    swap(other);
+}
+STFTSpectrum& STFTSpectrum::operator =(STFTSpectrum&& other) {
+    swap(other);
+    return *this;
+}
 
-    STFTSpectrum(const STFTSpectrum&) = delete;
-    STFTSpectrum& operator =(const STFTSpectrum&) = delete;
+std::size_t STFTSpectrum::size() noexcept { return data.size(); }
 
-    STFTSpectrum(STFTSpectrum&& other) {
-        swap(other);
+Complex& STFTSpectrum::operator [](size_t index) noexcept {
+    return data[index];
+}
+const Complex& STFTSpectrum::operator [](size_t index) const noexcept {
+    return data[index];
+}
+
+const Complex& STFTSpectrum::at(size_t index) const noexcept {
+    return data.at(index);
+}
+Complex& STFTSpectrum::at(size_t index) noexcept {
+    return data.at(index);
+}
+
+std::span<const Complex> STFTSpectrum::frame(size_t frame_idx) const {
+    return std::span<const Complex>(data).subspan(frame_idx * bin_count, bin_count);
+}
+
+const Complex& STFTSpectrum::operator ()(size_t m, size_t k) const noexcept {
+    return data[m * bin_count + k];
+}
+Complex& STFTSpectrum::operator ()(size_t m, size_t k) noexcept {
+    return data[m * bin_count + k];
+}
+
+const Complex& STFTSpectrum::at(size_t m, size_t k) const noexcept {
+    return data.at(m * bin_count + k);
+}
+Complex& STFTSpectrum::at(size_t m, size_t k) noexcept {
+    return data.at(m * bin_count + k);
+}
+
+const ComplexVector& STFTSpectrum::spectrogram() const noexcept { return data; }
+void STFTSpectrum::swapSpectrogram(ComplexVector& values) {
+    std::swap(data, values);
+}
+
+void STFTSpectrum::swap(STFTSpectrum& other) {
+    if (&other == this) {
+        return;
     }
-    STFTSpectrum& operator =(STFTSpectrum&& other) {
-        swap(other);
-        return *this;
-    }
+    std::swap(this->fft_size, other.fft_size);
+    std::swap(this->frame_size, other.frame_size);
+    std::swap(this->frame_count, other.frame_count);
+    std::swap(this->bin_count, other.bin_count);
+    std::swap(this->hop_size, other.hop_size);
+    swapSpectrogram(other.data);
+}
 
-    std::size_t size() noexcept { return data.size(); }
+std::size_t STFTSpectrum::frameCount() const noexcept { return frame_count; }
+void STFTSpectrum::frameCount(std::size_t value) noexcept { frame_count = value; }
 
-    Complex& operator [](size_t index) noexcept {
-        return data[index];
-    }
-    const Complex& operator [](size_t index) const noexcept {
-        return data[index];
-    }
+std::size_t STFTSpectrum::binCount() const noexcept { return bin_count; }
+void STFTSpectrum::binCount(std::size_t value) noexcept { bin_count = value; }
 
-    const Complex& at(size_t index) const noexcept {
-        return data.at(index);
-    }
-    Complex& at(size_t index) noexcept {
-        return data.at(index);
-    }
+std::size_t STFTSpectrum::frameSize() const noexcept { return frame_size; }
+void STFTSpectrum::frameSize(std::size_t value) noexcept { frame_size = value; }
 
-    std::span<const Complex> frame(size_t frame_idx) const {
-        return std::span<const Complex>(data).subspan(frame_idx * bin_count, bin_count);
-    }
+std::size_t STFTSpectrum::fftSize() const noexcept { return fft_size; }
+void STFTSpectrum::fftSize(std::size_t value) noexcept { fft_size = value; }
 
-    const Complex& operator ()(size_t m, size_t k) const noexcept {
-        return data[m * bin_count + k];
-    }
-    Complex& operator ()(size_t m, size_t k) noexcept {
-        return data[m * bin_count + k];
-    }
-
-    const Complex& at(size_t m, size_t k) const noexcept {
-        return data.at(m * bin_count + k);
-    }
-    Complex& at(size_t m, size_t k) noexcept {
-        return data.at(m * bin_count + k);
-    }
-
-    const ComplexVector& spectrogram() const noexcept { return data; }
-    void swapSpectrogram(ComplexVector& values) {
-        std::swap(data, values);
-    }
-
-    void swap(STFTSpectrum& other) {
-        if (&other == this) {
-            return;
-        }
-        std::swap(this->fft_size, other.fft_size);
-        std::swap(this->frame_size, other.frame_size);
-        std::swap(this->frame_count, other.frame_count);
-        std::swap(this->bin_count, other.bin_count);
-        std::swap(this->hop_size, other.hop_size);
-        swapSpectrogram(other.data);
-    }
-
-    std::size_t frameCount() const noexcept { return frame_count; }
-    void frameCount(std::size_t value) noexcept { frame_count = value; }
-
-    std::size_t binCount() const noexcept { return bin_count; }
-    void binCount(std::size_t value) noexcept { bin_count = value; }
-
-    std::size_t frameSize() const noexcept { return frame_size; }
-    void frameSize(std::size_t value) noexcept { frame_size = value; }
-
-    std::size_t fftSize() const noexcept { return fft_size; }
-    void fftSize(std::size_t value) noexcept { fft_size = value; }
-
-    std::size_t hopSize() const noexcept { return hop_size; }
-    void hopSize(std::size_t value) noexcept { hop_size = value; }
-
-private:
-    std::size_t frame_count{};      // 帧数
-    std::size_t bin_count{};        // 每帧频点数 fft_size / 2 + 1
-    std::size_t frame_size{};       // 窗函数长度
-    std::size_t fft_size{};         // 实际FFT长度
-    std::size_t hop_size{};         // 帧移/步长，分析窗口在时间轴上每次向右滑动的距离/采样点数
-    ComplexVector data;             // 二维频谱数据
-}; // class STFTSpectrum
+std::size_t STFTSpectrum::hopSize() const noexcept { return hop_size; }
+void STFTSpectrum::hopSize(std::size_t value) noexcept { hop_size = value; }
 
 STFTSpectrum STFT(std::span<const Real> input,
                 std::span<const Real> window,
@@ -130,13 +113,7 @@ STFTSpectrum STFT(std::span<const Real> input,
             windowed_frame[n] = input[frame_offset + n] * window[n];
         }
 
-        // std::fill(windowed_frame.begin(), windowed_frame.end(), Real{0});
-
         // 计算帧
-        for (std::size_t n = 0; n < win_size; ++n) {
-            windowed_frame[n] = input[frame_offset + n] * window[n];
-        }
-
         const ComplexVector frame_bins = RFFT(windowed_frame);
         spectrogram.insert(spectrogram.end(), frame_bins.begin(), frame_bins.end());
 
@@ -181,6 +158,13 @@ RealVector ISTFT(const STFTSpectrum& spectrum,
     RealVector window_envelope(total_len, Real{0});
 
     const auto& raw_data = spectrum.spectrogram();
+
+    if (bin_count != fft_size / 2 + 1) {
+        throw std::invalid_argument("ISTFT: bin_bount must be equal to fft_size");
+    }
+    if (raw_data.size() != frame_count * bin_count) {
+        throw std::invalid_argument("ISTFT: spectrum's data size must be equal to frame_count * bin_count");
+    }
 
     for (size_t m = 0; m < frame_count; ++m) {
         const size_t frame_offset = m * hop_size;
