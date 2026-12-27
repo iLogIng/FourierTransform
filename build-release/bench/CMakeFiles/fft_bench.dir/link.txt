@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/fft_bench.dir/link.d CMakeFiles/fft_bench.dir/fft_bench.cpp.o -o fft_bench  ../libfourier.a

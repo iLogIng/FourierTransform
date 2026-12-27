@@ -1,2 +1,0 @@
-/usr/bin/ar qc libpnmstream.a CMakeFiles/pnmstream.dir/src/stream/PNMStream.cpp.o
-/usr/bin/ranlib libpnmstream.a

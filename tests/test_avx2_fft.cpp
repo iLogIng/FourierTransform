@@ -1,4 +1,5 @@
 #include "fourier/fft-avx2.hpp"
+#include "fourier/fftplan.hpp"
 #include "fourier/fft.hpp"
 #include "utils.hpp"
 
@@ -94,6 +95,33 @@ int main()
         const ComplexVector restored = xfourier::to_AoS(restored_soa);
         check(relative_l2_error(restored, input) < tolerance,
               "xfourier::IFFT round-trip");
+
+        xfourier::FFTPlan forward_plan(
+            n, xfourier::FFTDirection::Forward);
+        xfourier::ComplexSoA plan_spectrum;
+        forward_plan.run(soa, plan_spectrum);
+
+        const ComplexVector plan_spectrum_aos =
+            xfourier::to_AoS(plan_spectrum);
+        check(relative_l2_error(plan_spectrum_aos, reference) < tolerance,
+              "FFTPlan forward matches scalar Stockham");
+        check(soa.real == original.real && soa.imag == original.imag,
+              "FFTPlan leaves input unchanged");
+
+        const xfourier::ComplexSoA first_plan_spectrum = plan_spectrum;
+        forward_plan.run(soa, plan_spectrum);
+        check(plan_spectrum.real == first_plan_spectrum.real &&
+                  plan_spectrum.imag == first_plan_spectrum.imag,
+              "FFTPlan reuses output buffer consistently");
+
+        xfourier::FFTPlan inverse_plan(
+            n, xfourier::FFTDirection::Inverse);
+        const xfourier::ComplexSoA plan_restored_soa =
+            inverse_plan.run(spectrum_soa);
+        const ComplexVector plan_restored =
+            xfourier::to_AoS(plan_restored_soa);
+        check(relative_l2_error(plan_restored, input) < tolerance,
+              "FFTPlan inverse round-trip");
     }
 
     {
@@ -115,6 +143,32 @@ int main()
             threw = true;
         }
         check(threw, "xfourier::FFT rejects non-power-of-two input");
+    }
+
+    {
+        bool threw = false;
+        try {
+            xfourier::FFTPlan invalid_plan(
+                3, xfourier::FFTDirection::Forward);
+        } catch (const std::invalid_argument&) {
+            threw = true;
+        }
+        check(threw, "FFTPlan rejects non-power-of-two size");
+    }
+
+    {
+        xfourier::FFTPlan plan(32, xfourier::FFTDirection::Forward);
+        xfourier::ComplexSoA small;
+        small.resize(16);
+        xfourier::ComplexSoA output;
+
+        bool threw = false;
+        try {
+            plan.run(small, output);
+        } catch (const std::invalid_argument&) {
+            threw = true;
+        }
+        check(threw, "FFTPlan rejects mismatched input size");
     }
 
     if (g_failures == 0) {

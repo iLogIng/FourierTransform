@@ -1,5 +1,6 @@
 #include "fourier/fft.hpp"
 #include "fourier/fft-avx2.hpp"
+#include "fourier/fftplan.hpp"
 
 #include <array>
 #include <chrono>
@@ -99,6 +100,18 @@ Measurement measure_avx2(const ComplexSoA& input)
     });
 }
 
+Measurement measure_plan(xfourier::FFTPlan& plan,
+                         const ComplexSoA& input,
+                         ComplexSoA& output)
+{
+    return measure_fn([&] {
+        plan.run(input, output);
+        return std::hypot(
+            static_cast<double>(output.real[0]),
+            static_cast<double>(output.imag[0]));
+    });
+}
+
 void print_result(std::size_t size,
                   std::string_view name,
                   const Measurement& measurement)
@@ -134,6 +147,14 @@ void benchmark_avx2(const ComplexSoA& input)
     print_result(input.size(), "AVX2Stockham", measurement);
 }
 
+void benchmark_plan(xfourier::FFTPlan& plan,
+                    const ComplexSoA& input,
+                    ComplexSoA& output)
+{
+    const Measurement measurement = measure_plan(plan, input, output);
+    print_result(input.size(), "AVX2StockhamPlan", measurement);
+}
+
 bool avx2_available()
 {
 #if defined(__x86_64__) || defined(__i386__)
@@ -162,6 +183,7 @@ int main()
     std::cout << "FFT benchmark\n"
               << "size      backend                  us/FFT    checksum/iter\n"
               << "note: AVX2Stockham excludes AoS<->SoA conversion\n"
+              << "note: AVX2StockhamPlan excludes plan construction\n"
               << std::endl;
 
     const bool use_avx2 = avx2_available();
@@ -176,6 +198,11 @@ int main()
         if (use_avx2) {
             const ComplexSoA input_soa = xfourier::to_SoA(input);
             benchmark_avx2(input_soa);
+
+            xfourier::FFTPlan plan(
+                input.size(), xfourier::FFTDirection::Forward);
+            ComplexSoA plan_output;
+            benchmark_plan(plan, input_soa, plan_output);
         }
         std::cout << std::endl;
     }

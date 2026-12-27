@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/filter.dir/link.d CMakeFiles/filter.dir/filter.cpp.o -o filter  ../libfourier.a ../external/PPMStreamer/libpnmstream.a

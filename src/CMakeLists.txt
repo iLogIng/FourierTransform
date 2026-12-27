@@ -8,6 +8,7 @@ target_sources(fourier PRIVATE
 
 add_library(fourier_avx2 OBJECT
     fft-avx2.cpp
+    fftplan.cpp
 )
 
 target_include_directories(fourier_avx2 PRIVATE

@@ -14,24 +14,26 @@
 - [x] window & STFT
 - [x] refract the projects
 - [x] radix-4 & Stockham
-- [ ] SIMD
+- [x] SIMD
 - [ ] Normal Mixed-Radix
-- [ ] FFTPlan
+- [x] FFTPlan
     ```cpp
+    namespace xfourier
+    {
     class FFTPlan
     {
     public:
-        FFTPlan(std::size_t size,
-                FFTBackend backend = FFTBackend::Stockham);
+        FFTPlan(std::size_t size, FFTDirection direction);
 
-        ComplexVector forward(ComplexSpan input) const;
-        ComplexVector inverse(ComplexSpan input) const;
+        void run(const ComplexSoA& input, ComplexSoA& output);
+        ComplexSoA run(const ComplexSoA& input);
 
     private:
         std::size_t size_;
-        FFTBackend backend_;
-        // twiddle 表、阶段信息、临时空间等
+        FFTDirection direction_;
+        // stage 信息、twiddle 表、临时空间等
     };
+    }
     ```
 
 ## END

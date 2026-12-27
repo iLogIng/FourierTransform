@@ -12,14 +12,19 @@ namespace xfourier
 {
 
 template<bool Inverse = false>
-inline void StockhamRadix2(const ComplexSoA& src,ComplexSoA& dst, size_t s, size_t n_cur)
+inline void StockhamRadix2(const ComplexSoA& src,
+                           ComplexSoA& dst,
+                           size_t s,
+                           size_t n_cur,
+                           const fourier::Complex* w1_table = nullptr)
 {
     const size_t m = n_cur / 2;
 
     if (s < 8 || (s & 7u) != 0) {
         for (std::size_t p = 0; p < m; ++p) {
-            const fourier::Complex w =
-                fourier::detail::twiddle<Inverse>(n_cur, p, 1);
+            const fourier::Complex w = w1_table
+                ? w1_table[p]
+                : fourier::detail::twiddle<Inverse>(n_cur, p, 1);
 
             for (std::size_t q = 0; q < s; ++q) {
                 const std::size_t ia = s * p + q;
@@ -44,8 +49,9 @@ inline void StockhamRadix2(const ComplexSoA& src,ComplexSoA& dst, size_t s, size
     }
 
     for (std::size_t p = 0; p < m; ++p) {
-        const fourier::Complex w =
-            fourier::detail::twiddle<Inverse>(n_cur, p, 1);
+        const fourier::Complex w = w1_table
+            ? w1_table[p]
+            : fourier::detail::twiddle<Inverse>(n_cur, p, 1);
         
         const __m256 wr = _mm256_set1_ps(w.real());
         const __m256 wi = _mm256_set1_ps(w.imag());
@@ -88,18 +94,24 @@ template<bool Inverse = false>
 inline void StockhamRadix4(const ComplexSoA& src,
                            ComplexSoA& dst,
                            size_t s,
-                           size_t n_cur)
+                           size_t n_cur,
+                           const fourier::Complex* w1_table = nullptr,
+                           const fourier::Complex* w2_table = nullptr,
+                           const fourier::Complex* w3_table = nullptr)
 {
     const size_t m = n_cur / 4;
 
     if (s < 8 || (s & 7u) != 0) {
         for (size_t p = 0; p < m; ++p) {
-            const fourier::Complex w1 =
-                fourier::detail::twiddle<Inverse>(n_cur, p, 1);
-            const fourier::Complex w2 =
-                fourier::detail::twiddle<Inverse>(n_cur, 2 * p, 1);
-            const fourier::Complex w3 =
-                fourier::detail::twiddle<Inverse>(n_cur, 3 * p, 1);
+            const fourier::Complex w1 = w1_table
+                ? w1_table[p]
+                : fourier::detail::twiddle<Inverse>(n_cur, p, 1);
+            const fourier::Complex w2 = w2_table
+                ? w2_table[p]
+                : fourier::detail::twiddle<Inverse>(n_cur, 2 * p, 1);
+            const fourier::Complex w3 = w3_table
+                ? w3_table[p]
+                : fourier::detail::twiddle<Inverse>(n_cur, 3 * p, 1);
 
             for (size_t q = 0; q < s; ++q) {
                 const size_t ia = s * p + q;
@@ -137,12 +149,15 @@ inline void StockhamRadix4(const ComplexSoA& src,
     }
 
     for (size_t p = 0; p < m; ++p) {
-        const fourier::Complex w1 =
-            fourier::detail::twiddle<Inverse>(n_cur, p, 1);
-        const fourier::Complex w2 =
-            fourier::detail::twiddle<Inverse>(n_cur, 2 * p, 1);
-        const fourier::Complex w3 =
-            fourier::detail::twiddle<Inverse>(n_cur, 3 * p, 1);
+        const fourier::Complex w1 = w1_table
+            ? w1_table[p]
+            : fourier::detail::twiddle<Inverse>(n_cur, p, 1);
+        const fourier::Complex w2 = w2_table
+            ? w2_table[p]
+            : fourier::detail::twiddle<Inverse>(n_cur, 2 * p, 1);
+        const fourier::Complex w3 = w3_table
+            ? w3_table[p]
+            : fourier::detail::twiddle<Inverse>(n_cur, 3 * p, 1);
 
         const __m256 w1r = _mm256_set1_ps(w1.real());
         const __m256 w1i = _mm256_set1_ps(w1.imag());

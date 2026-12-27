@@ -1,2 +1,0 @@
-/usr/bin/ar qc libfourier.a CMakeFiles/fourier.dir/src/dft.cpp.o CMakeFiles/fourier.dir/src/fft.cpp.o CMakeFiles/fourier.dir/src/rfft.cpp.o CMakeFiles/fourier.dir/src/stft_spectrum.cpp.o CMakeFiles/fourier.dir/src/stft.cpp.o
-/usr/bin/ranlib libfourier.a
